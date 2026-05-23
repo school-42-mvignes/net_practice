@@ -21,6 +21,7 @@
 	- [Level 8 — Multiple routers](#level-8--multiple-routers)
 	- [Level 9 — Complex topology](#level-9--complex-topology)
 	- [Level 10 — Full multi-network configuration](#level-10--full-multi-network-configuration)
+- [Resources](#resources)
 
 ---
 
@@ -75,9 +76,9 @@ The mask separates the **network** part (common to all hosts on the network) fro
 
 For a given IP address and mask, we calculate:
 ```
-Network Address  = IP AND Mask    → first address (non-assignable)
-Broadcast Address = IP OR (NOT Mask) → last address (non-assignable)
-Host Range       = network address + 1 → broadcast address - 1
+Network Address		= IP AND Mask → first address (non-assignable)
+Broadcast Address	= IP OR (NOT Mask) → last address (non-assignable)
+Host Range = network address + 1 → broadcast address - 1
 ```
 
 **Example with `192.168.1.0/24`:**
@@ -95,15 +96,16 @@ A **routing table** contains entries in the following format:
 
 ```
 Destination | Gateway (next hop)
-0.0.0.0/0   | 192.168.1.1  ← default route (catch-all)
+0.0.0.0/0| 192.168.1.1	← default route (catch-all)
 10.0.0.0/24 | 192.168.1.254 ← specific route
 ```
 
 ---
 
 ## Levels & Exercises
+---
 
-### Level 1 — Two hosts, same network
+- ### Level 1 — Two hosts, same network
 
 **Topology:** Two pairs of directly connected machines (without a router).
 
@@ -122,7 +124,9 @@ Interface B1: IP = 104.96.23.12 / Mask = 255.255.255.0
 
 **Common mistake:** Assigning IPs that are too far apart, or an inconsistent mask between the two machines.
 
-### Level 2 — Strict mask between two machines
+---
+
+- ### Level 2 — Strict mask between two machines
 
 **Topology:** Two directly connected machines, enforced mask.
 
@@ -133,7 +137,8 @@ Interface B1: IP = 104.96.23.12 / Mask = 255.255.255.0
 
 **Pitfall:** Choosing IPs that seem close but fall into different subnets because of the mask.
 
-### Level 3 — Switch and shared network
+---
+- ### Level 3 — Switch and shared network
 
 **Topology:** A switch connects 3 or more machines.
 
@@ -143,7 +148,9 @@ Interface B1: IP = 104.96.23.12 / Mask = 255.255.255.0
 
 **Rule:** `N` machines on a switch = `N` addresses in the same subnet.
 
-### Level 4 — Simple router
+---
+
+- ### Level 4 — Simple router
 
 **Topology:** A router connects two distinct networks.
 
@@ -160,8 +167,8 @@ GW : 192.168.1.1		R2 : 10.0.0.1
 B : 10.0.0.2
 GW : 10.0.0.1
 ```
-
-### Level 5 — Default routes
+---
+- ### Level 5 — Default routes
 
 **Topology:** Hosts with routing tables to configure.
 
@@ -169,8 +176,8 @@ GW : 10.0.0.1
 - The **default route** `0.0.0.0/0` acts as a safety net: any packet without a specific route goes through it.
 - It points to the router's gateway.
 - You can have specific routes for certain networks and a default route for everything else.
-
-### Level 6 — Internet and default route
+---
+- ### Level 6 — Internet and default route
 
 **Topology:** A local network connected to the Internet via a router.
 
@@ -178,8 +185,8 @@ GW : 10.0.0.1
 - The Internet is represented by `8.8.8.0/24` or a public IP.
 - You must configure a default route on both the hosts **and** the router to reach the Internet.
 - **Private** ranges (`10.x.x.x`, `172.16-31.x.x`, `192.168.x.x`) are not routable on the public Internet.
-
-### Level 7 — Separate subnets via a router
+---
+- ### Level 7 — Separate subnets via a router
 
 **Topology:** 3 distinct networks connected by routers.
 
@@ -193,16 +200,16 @@ GW : 10.0.0.1
 
 ```
 Network A (isolated): 192.168.0.0/24
-Network B (isolated): 192.168.0.0/24   ← same range is OK if never connected together
+Network B (isolated): 192.168.0.0/24← same range is OK if never connected together
 ```
 
 **Forbidden example:**
 ```
 Network A → Router → Network B
-A: 10.0.0.0/24  and  B: 10.0.0.0/24   ← CONFLICT, the router won't know where to send packets
+A: 10.0.0.0/24	and	B: 10.0.0.0/24← CONFLICT, the router won't know where to send packets
 ```
-
-### Level 8 — Multiple routers
+---
+- ### Level 8 — Multiple routers
 
 **Topology:** Two routers in series, multiple hosts.
 
@@ -215,8 +222,8 @@ A: 10.0.0.0/24  and  B: 10.0.0.0/24   ← CONFLICT, the router won't know where 
 - [ ] Each interface in a distinct subnet
 - [ ] Router R1 knows how to reach networks behind R2
 - [ ] Router R2 knows how to reach networks behind R1
-
-### Level 9 — Complex topology
+---
+- ### Level 9 — Complex topology
 
 **Topology:** A mix of switches, routers, and multiple hosts.
 
@@ -230,8 +237,8 @@ A: 10.0.0.0/24  and  B: 10.0.0.0/24   ← CONFLICT, the router won't know where 
 1. Identify all network segments (between each switch/router pair).
 2. Assign a unique IP range to each connected segment.
 3. Configure routes step-by-step from one node to the next.
-
-### Level 10 — Full multi-network configuration
+---
+- ### Level 10 — Full multi-network configuration
 
 **Topology:** Full network with Internet, multiple routers, and hosts.
 
@@ -243,51 +250,58 @@ A: 10.0.0.0/24  and  B: 10.0.0.0/24   ← CONFLICT, the router won't know where 
 ---
 
 ## Instructions
+### Installation details
+To be able to run the simulated networking environment:
+1. Download the file attached to the project's page.
+2. Extract the files into any folder of your choice.
+3. In this folder, run the `run.sh` file. It will launch a web server and open your preferred web browser to the dedicated page.
+4. Once the interface is open, you can select one of these two modes:
+	- Training mode: Practice by entering your login in order to use your personal configuration.
+	- Evaluation mode:	Practice on a random configuration (suitable for evaluations).
 
-### Execution
-```bash
-./run.sh
+
+- ### Useful console command
 ```
-
-### Useful console command
-```bash
 document.querySelectorAll('input:not(:disabled):not([type="button"])').forEach(_ => _.value="")
 ```
 
+
+
+
 ## Resources
 
-## General notions
+### General notions
 - [HTB ACADEMY: NETWORK FOUNDATIONS](https://academy.hackthebox.com/module/289/section/3235) Hack-The-Box Academy, 'Introduction to Networks' module.
 - [42-Juperez.notion.site](https://42-juperez.notion.site/NetPractice-15011e1bcbae80eebadbe339fdec0be7) [fr] Netpractice Concepts and Vocabulary Definitions.
 - [CIDR Block: definition](https://www.sfeir.dev/bloc-cidr-definition/) [fr] What is this `/24` notation...
 - [inetdoc.net](https://www.inetdoc.net/articles/index.html#net-sect) [fr] Guides/Articles/Exercises on various concepts such as Network Config, IPv4 addressing, subnet segmentation, etc.
 - [Net Practice video peer](https://www.youtube.com/watch?v=HQUw0CfQWAM) Project summary video.
 
-## Hardware (Router & Switches)
+### Hardware (Router & Switches)
 - [Wiki: Router](https://en.wikipedia.org/wiki/Router_(computing))
 - [Wiki: Switch](https://en.wikipedia.org/wiki/Network_switch)
 
-## OSI model
+### OSI model
 - [Wiki: OSI model](https://en.wikipedia.org/wiki/OSI_model)
 
-## TCP/IP addressing
+### TCP/IP addressing
 - [Wiki: Internet Protocol suite](https://en.wikipedia.org/wiki/Internet_protocol_suite)
 - [Wiki: Transmission Control Protocol](https://en.wikipedia.org/wiki/Transmission_Control_Protocol)
 - [Wiki: Internet Protocol](https://en.wikipedia.org/wiki/Internet_Protocol)
 - [Microsoft.com: Understand TCP/IP addressing and subnetting basics](https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcpip-addressing-and-subnetting)
 
-## IPv4
+### IPv4
 - [Wiki: list of reserved IP addresses](https://en.wikipedia.org/wiki/List_of_reserved_IP_addresses)
 
-## Subnet masks
+### Subnet masks
 - [Wiki: Subnet](https://en.wikipedia.org/wiki/Subnetwork)
 - [Ytb: TCP/IP and Subnet Masking](https://www.youtube.com/watch?v=EkNq4TrHP_U) [~180min]
 
-## Default gateways
+### Default gateways
 - [Wiki: Default gateway](https://en.wikipedia.org/wiki/Default_gateway)
 
 #### Artificial intelligence (Gemini) was used for the following tasks: Understanding of the subject and help with the translation into English of the README.
 
-  Checking the README compliance with 42 project requirements.
+	Checking the README compliance with 42 project requirements.
 
-  Technical translation of the content.
+	Technical translation of the content.
