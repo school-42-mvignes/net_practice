@@ -2,265 +2,243 @@
 
 # Net_Practice
 
-## Table des matières
+## Table of Contents
 
 - [Description](#description)
-- [Notions fondamentales](#notions-fondamentales)
-  - [Adresse IP](#adresse-ip)
-  - [Masque de sous-réseau](#masque-de-sous-réseau)
-  - [Réseau & plage d'adresses](#réseau--plage-dadresses)
-  - [Routage](#routage)
-- [Niveaux & exercices](#niveaux--exercices)
-  - [Level 1 — Deux hôtes, même réseau](#level-1--deux-hôtes-même-réseau)
-  - [Level 2 — Masque strict entre deux machines](#level-2--masque-strict-entre-deux-machines)
-  - [Level 3 — Switch et réseau partagé](#level-3--switch-et-réseau-partagé)
-  - [Level 4 — Routeur simple](#level-4--routeur-simple)
-  - [Level 5 — Routes par défaut](#level-5--routes-par-défaut)
-  - [Level 6 — Internet et route par défaut](#level-6--internet-et-route-par-défaut)
-  - [Level 7 — Sous-réseaux séparés via un routeur](#level-7--sous-réseaux-séparés-via-un-routeur)
-  - [Level 8 — Plusieurs routeurs](#level-8--plusieurs-routeurs)
-  - [Level 9 — Topologie complexe](#level-9--topologie-complexe)
-  - [Level 10 — Configuration complète multi-réseau](#level-10--configuration-complète-multi-réseau)
-
+- [Fundamental Concepts](#fundamental-concepts)
+	- [IP Address](#ip-address)
+	- [Subnet Mask](#subnet-mask)
+	- [Network & Address Range](#network--address-range)
+	- [Routing](#routing)
+- [Levels & Exercises](#levels--exercises)
+	- [Level 1 — Two hosts, same network](#level-1--two-hosts-same-network)
+	- [Level 2 — Strict mask between two machines](#level-2--strict-mask-between-two-machines)
+	- [Level 3 — Switch and shared network](#level-3--switch-and-shared-network)
+	- [Level 4 — Simple router](#level-4--simple-router)
+	- [Level 5 — Default routes](#level-5--default-routes)
+	- [Level 6 — Internet and default route](#level-6--internet-and-default-route)
+	- [Level 7 — Separate subnets via a router](#level-7--separate-subnets-via-a-router)
+	- [Level 8 — Multiple routers](#level-8--multiple-routers)
+	- [Level 9 — Complex topology](#level-9--complex-topology)
+	- [Level 10 — Full multi-network configuration](#level-10--full-multi-network-configuration)
 
 ---
-
 
 ## Description
-### Présentation
-- **NetPractice** est une introduction pratique aux concepts fondamentaux des réseaux informatiques moderne.
-- Grâce à une série d’exercices pratiques, le projet se concentre sur la compréhension et l’application des bases de **Configuration TCP/IP** dans les réseaux à petite échelle.
-- Le projet est divisé en 10 niveaux progressifs, chacun représentant un scénario de réseautage spécifique pour analyser et configurer.
-- Tous les exercices sont réalisés dans un **environnement de réseau simulé** accessible via un site web sur notre navigateur.
+### Overview
+- **NetPractice** is a practical introduction to the fundamental concepts of modern computer networks.
+- Through a series of hands-on exercises, the project focuses on understanding and applying the basics of **TCP/IP configuration** in small-scale networks.
+- The project is divided into 10 progressive levels, each representing a specific networking scenario to analyze and configure.
+- All exercises are performed within a **simulated network environment** accessible via a web browser.
 
-
-## Objective
-- L’objectif principal de ce projet est d’apprendre comment les appareils communiquent au sein d’un réseau en configurant correctement :
-	- **Adresses IP**.
-	- **Masques de sous-réseau et logique**.
-	- **Passerelles par défaut**.
-- Afin d’atteindre cet objectif, nous avons appris :
-		- Comment les hôtes sont connectés via un **routeur**.
-		- Comment **les sous-réseaux** sont structurés.
-		- Comment un **adressage** approprié assure une communication réussie entre les différents segments du réseau.
-
+## Objectives
+- The main objective of this project is to learn how devices communicate within a network by properly configuring:
+	- **IP Addresses**.
+	- **Subnet masks and logic**.
+	- **Default gateways**.
+- In order to achieve this goal, we learned:
+		- How hosts are connected via a **router**.
+		- How **subnets** are structured.
+		- How proper **addressing** ensures successful communication between different network segments.
 
 ---
 
+## Fundamental Concepts
 
-## Notions fondamentales
+### IP Address
 
-### Adresse IP
-
-Une adresse IPv4 est composée de **4 octets** (32 bits), notée sous la forme `A.B.C.D`.
+An IPv4 address is composed of **4 bytes** (32 bits), written in the format `A.B.C.D`.
 
 ```
 Exemple : 192.168.1.42
 ```
 
-Elle identifie de façon unique une interface sur un réseau. Deux machines sur le **même réseau physique** doivent avoir des adresses dans la **même plage**, définie par le masque.
+It uniquely identifies an interface on a network. Two machines on the **same physical network** must have addresses within the **same range**, defined by the mask.
 
-> Une adresse IP invalide (ex: `104.93.23.338`) sera rejetée — un octet ne peut pas dépasser 255.
+> An invalid IP address (e.g., `104.93.23.338`) will be rejected — a byte cannot exceed 255.
 
+### Subnet Mask
 
-### Masque de sous-réseau
+The mask separates the **network** part (common to all hosts on the network) from the **host** part (unique to each machine).
 
-Le masque sépare la partie **réseau** (commune à tous les hôtes du réseau) de la partie **hôte** (propre à chaque machine).
+| Mask | CIDR Notation | Number of Usable Hosts |
+|---|---|---|
+| 255.0.0.0 | /8 | 16,777,214 |
+| 255.255.0.0 | /16 | 65,534 |
+| 255.255.255.0 | /24 | 254 |
+| 255.255.255.128 | /25 | 126 |
+| 255.255.255.252 | /30 | 2 |
 
-| Masque		   | Notation CIDR | Nb d'hôtes utilisables |
-|------------------|---------------|------------------------|
-| 255.0.0.0		| /8			| 16 777 214			 |
-| 255.255.0.0	  | /16		   | 65 534				 |
-| 255.255.255.0	| /24		   | 254					|
-| 255.255.255.128  | /25		   | 126					|
-| 255.255.255.252  | /30		   | 2					  |
+**Golden Rule:** Two machines can communicate directly **if and only if** they are in the same subnet (same network part after applying the mask).
 
-**Règle d'or :** deux machines peuvent communiquer directement **si et seulement si** elles sont dans le même sous-réseau (même partie réseau après application du masque).
+### Network & Address Range
 
-
-### Réseau & plage d'adresses
-
-Pour une adresse IP et un masque donnés, on calcule :
-
+For a given IP address and mask, we calculate:
 ```
-Adresse réseau  = IP AND Masque		 → première adresse (non assignable)
-Broadcast	   = IP OR (NOT Masque)	→ dernière adresse (non assignable)
-Plage hôtes	 = adresse réseau + 1  →  broadcast - 1
+Network Address  = IP AND Mask    → first address (non-assignable)
+Broadcast Address = IP OR (NOT Mask) → last address (non-assignable)
+Host Range       = network address + 1 → broadcast address - 1
 ```
 
-**Exemple avec `192.168.1.0/24` :**
-- Réseau   : `192.168.1.0`
+**Example with `192.168.1.0/24`:**
+- Network: `192.168.1.0`
 - Broadcast: `192.168.1.255`
-- Hôtes	: `192.168.1.1` → `192.168.1.254`
+- Hosts: `192.168.1.1` → `192.168.1.254`
 
+### Routing
 
-### Routage
+When a machine wants to send a packet:
+1. It checks whether the destination is **within its subnet** → direct delivery.
+2. Otherwise, it sends the packet to its **default gateway** (router).
 
-Quand une machine veut envoyer un paquet :
-1. Elle vérifie si la destination est **dans son sous-réseau** → envoi direct.
-2. Sinon, elle envoie le paquet à sa **passerelle par défaut** (routeur).
-
-Une **table de routage** contient des entrées de la forme :
+A **routing table** contains entries in the following format:
 
 ```
-Destination	|   Passerelle (next hop)
-0.0.0.0/0	  |   192.168.1.1	 ← route par défaut (catch-all)
-10.0.0.0/24	|   192.168.1.254   ← route spécifique
+Destination | Gateway (next hop)
+0.0.0.0/0   | 192.168.1.1  ← default route (catch-all)
+10.0.0.0/24 | 192.168.1.254 ← specific route
 ```
-
-
-
-
 
 ---
 
+## Levels & Exercises
 
-## Niveaux & exercices
+### Level 1 — Two hosts, same network
 
-### Level 1 — Deux hôtes, même réseau
+**Topology:** Two pairs of directly connected machines (without a router).
 
-**Topologie :** deux paires de machines connectées directement (sans routeur).
+**What we learn:**
+- Both machines must have IP addresses in **the same subnet**.
+- Their masks must be **identical**.
+- The addresses must be **different** (no duplicates on the same network).
+- An address like `104.93.23.338` is **invalid** (338 > 255).
 
-**Ce qu'on apprend :**
-- Les deux machines doivent avoir des adresses IP dans **le même sous-réseau**.
-- Leurs masques doivent être **identiques**.
-- Les adresses doivent être **différentes** (pas de doublon sur le même réseau).
-- Une adresse comme `104.93.23.338` est **invalide** (338 > 255).
-
-**Exemple de correction :**
+**Correction example:**
 ```
-Interface A1 : IP = 104.96.23.10 / Mask = 255.255.255.0
-Interface B1 : IP = 104.96.23.12 / Mask = 255.255.255.0
-→ Même sous-réseau 104.96.23.0/24
-```
-
-**Erreur classique :** mettre des IPs trop éloignées, ou un masque incohérent entre les deux machines.
-
-### Level 2 — Masque strict entre deux machines
-
-**Topologie :** deux machines reliées directement, masque imposé.
-
-**Ce qu'on apprend :**
-- Avec un masque `/30` (255.255.255.252), seulement **2 adresses hôtes** sont disponibles.
-- Le masque détermine la taille du réseau ; il faut choisir des IPs dans la bonne plage.
-- Les loopback (`127.x.x.x`) et broadcast sont réservés.
-
-**Piège :** choisir des IPs qui semblent proches mais qui tombent dans des sous-réseaux différents à cause du masque.
-
-
-### Level 3 — Switch et réseau partagé
-
-**Topologie :** un switch relie 3 machines ou plus.
-
-**Ce qu'on apprend :**
-- Un switch ne fait **pas de routage** : toutes les machines branchées dessus sont dans le **même réseau**.
-- Toutes les interfaces reliées au switch doivent avoir le **même masque** et des adresses dans la **même plage**.
-
-**Règle :** `N` machines sur un switch = `N` adresses dans le même sous-réseau.
-
-### Level 4 — Routeur simple
-
-**Topologie :** un routeur relie deux réseaux distincts.
-
-**Ce qu'on apprend :**
-- Un routeur a **plusieurs interfaces**, chacune dans un réseau différent.
-- Les machines de chaque côté du routeur ont besoin d'une **route** pour joindre l'autre réseau.
-- La passerelle d'une machine = l'adresse de l'interface du routeur **dans son réseau**.
-
-**Schéma :**
-```
-[Machine A] — réseau 192.168.1.0/24 — [Routeur] — réseau 10.0.0.0/24 — [Machine B]
-				A : 192.168.1.2				R1 : 192.168.1.1
-				GW : 192.168.1.1			R2 : 10.0.0.1
-																B : 10.0.0.2
-																GW : 10.0.0.1
+Interface A1: IP = 104.96.23.10 / Mask = 255.255.255.0
+Interface B1: IP = 104.96.23.12 / Mask = 255.255.255.0
+→ Same subnet 104.96.23.0/24
 ```
 
-### Level 5 — Routes par défaut
+**Common mistake:** Assigning IPs that are too far apart, or an inconsistent mask between the two machines.
 
-**Topologie :** hôtes avec table de routage à configurer.
+### Level 2 — Strict mask between two machines
 
-**Ce qu'on apprend :**
-- La **route par défaut** `0.0.0.0/0` sert de "filet de secours" : tout paquet sans route spécifique y passe.
-- Elle pointe vers la passerelle du routeur.
-- On peut avoir des routes spécifiques pour certains réseaux et une route par défaut pour le reste.
+**Topology:** Two directly connected machines, enforced mask.
 
+**What we learn:**
+- With a `/30` mask (255.255.255.252), only **2 host addresses** are available.
+- The mask determines the size of the network; you must choose IPs within the correct range.
+- Loopback (`127.x.x.x`) and broadcast addresses are reserved.
 
-### Level 6 — Internet et route par défaut
+**Pitfall:** Choosing IPs that seem close but fall into different subnets because of the mask.
 
-**Topologie :** un réseau local relié à Internet via un routeur.
+### Level 3 — Switch and shared network
 
-**Ce qu'on apprend :**
-- Internet est représenté par `8.8.8.0/24` ou une IP publique.
-- Il faut configurer une route par défaut sur les hôtes **et** sur le routeur pour atteindre Internet.
-- Les plages **privées** (`10.x.x.x`, `172.16-31.x.x`, `192.168.x.x`) ne sont pas routables sur Internet.
+**Topology:** A switch connects 3 or more machines.
 
-### Level 7 — Sous-réseaux séparés via un routeur
+**What we learn:**
+- A switch does **no routing**: all machines connected to it are in the **same network**.
+- All interfaces connected to the switch must have the **same mask** and addresses within the **same range**.
 
-**Topologie :** 3 réseaux distincts reliés par des routeurs.
+**Rule:** `N` machines on a switch = `N` addresses in the same subnet.
 
-**Ce qu'on apprend :**
-- Deux réseaux différents **peuvent** utiliser les mêmes plages d'IP **s'ils ne sont jamais interconnectés**.
-- Si deux réseaux sont reliés (directement ou via des routeurs), leurs plages doivent être **distinctes et non chevauchantes**.
-- La planification des sous-réseaux (subnetting) devient critique.
+### Level 4 — Simple router
 
-**Exemple autorisé :**
+**Topology:** A router connects two distinct networks.
+
+**What we learn:**
+- A router has **multiple interfaces**, each in a different network.
+- Machines on each side of the router need a **route** to reach the other network.
+- A machine's gateway = the address of the router's interface **within its own network**.
+
+**Diagram:**
 ```
-Réseau A (isolé) : 192.168.0.0/24
-Réseau B (isolé) : 192.168.0.0/24   ← même plage OK si jamais reliés entre eux
+[Machine A] — network 192.168.1.0/24 — [Router] — network 10.0.0.0/24 — [Machine B]
+A : 192.168.1.2			R1 : 192.168.1.1
+GW : 192.168.1.1		R2 : 10.0.0.1
+B : 10.0.0.2
+GW : 10.0.0.1
 ```
 
-**Exemple interdit :**
+### Level 5 — Default routes
+
+**Topology:** Hosts with routing tables to configure.
+
+**What we learn:**
+- The **default route** `0.0.0.0/0` acts as a safety net: any packet without a specific route goes through it.
+- It points to the router's gateway.
+- You can have specific routes for certain networks and a default route for everything else.
+
+### Level 6 — Internet and default route
+
+**Topology:** A local network connected to the Internet via a router.
+
+**What we learn:**
+- The Internet is represented by `8.8.8.0/24` or a public IP.
+- You must configure a default route on both the hosts **and** the router to reach the Internet.
+- **Private** ranges (`10.x.x.x`, `172.16-31.x.x`, `192.168.x.x`) are not routable on the public Internet.
+
+### Level 7 — Separate subnets via a router
+
+**Topology:** 3 distinct networks connected by routers.
+
+**What we learn:**
+- Two different networks **can** use the same IP ranges **if they are never interconnected**.
+- If two networks are connected (directly or via routers), their ranges must be **distinct and non-overlapping**.
+- Subnet planning (subnetting) becomes critical.
+
+**Allowed example:**
+
+
 ```
-Réseau A → Routeur → Réseau B
-A : 10.0.0.0/24  et  B : 10.0.0.0/24   ← CONFLIT, le routeur ne sait pas où envoyer
+Network A (isolated): 192.168.0.0/24
+Network B (isolated): 192.168.0.0/24   ← same range is OK if never connected together
 ```
 
+**Forbidden example:**
+```
+Network A → Router → Network B
+A: 10.0.0.0/24  and  B: 10.0.0.0/24   ← CONFLICT, the router won't know where to send packets
+```
 
-### Level 8 — Plusieurs routeurs
+### Level 8 — Multiple routers
 
-**Topologie :** deux routeurs en série, plusieurs hôtes.
+**Topology:** Two routers in series, multiple hosts.
 
-**Ce qu'on apprend :**
-- Chaque lien entre routeurs est **un réseau à part entière** (souvent un `/30`).
-- Les tables de routage des routeurs doivent être complètes : chaque routeur doit connaître le chemin vers tous les réseaux.
-- Il faut penser au chemin dans **les deux sens** (aller ET retour).
+**What we learn:**
+- Each link between routers is **a network in its own right** (often a `/30`).
+- Routers' routing tables must be complete: each router must know the path to all networks.
+- You must think about the path in **both directions** (outbound AND return).
 
-**Checklist :**
-- [ ] Chaque interface dans un sous-réseau distinct
-- [ ] Routeur R1 sait comment atteindre les réseaux derrière R2
-- [ ] Routeur R2 sait comment atteindre les réseaux derrière R1
+**Checklist:**
+- [ ] Each interface in a distinct subnet
+- [ ] Router R1 knows how to reach networks behind R2
+- [ ] Router R2 knows how to reach networks behind R1
 
+### Level 9 — Complex topology
 
-### Level 9 — Topologie complexe
+**Topology:** A mix of switches, routers, and multiple hosts.
 
-**Topologie :** mélange de switches, routeurs, hôtes multiples.
+**What we learn:**
+- Combining all previous concepts.
+- Identifying independent subnets within a complex diagram.
+- A machine can have multiple configured routes.
+- Networks that are not connected can reuse the same IP ranges without conflict.
 
-**Ce qu'on apprend :**
-- Combiner toutes les notions précédentes.
-- Identifier les sous-réseaux indépendants dans un schéma complexe.
-- Une machine peut avoir plusieurs routes configurées.
-- Les réseaux non reliés peuvent réutiliser les mêmes plages IP sans conflit.
+**Recommended method:**
+1. Identify all network segments (between each switch/router pair).
+2. Assign a unique IP range to each connected segment.
+3. Configure routes step-by-step from one node to the next.
 
-**Méthode recommandée :**
-1. Identifier tous les segments réseau (entre chaque paire switch/routeur).
-2. Attribuer une plage IP unique à chaque segment connecté.
-3. Configurer les routes de proche en proche.
+### Level 10 — Full multi-network configuration
 
+**Topology:** Full network with Internet, multiple routers, and hosts.
 
-### Level 10 — Configuration complète multi-réseau
-
-**Topologie :** réseau complet avec Internet, plusieurs routeurs, hôtes.
-
-**Ce qu'on apprend :**
-- Intégration complète : IP, masques, routes, passerelles, Internet.
-- Importance de la **cohérence globale** : une erreur dans un routeur intermédiaire casse toute la chaîne.
-- Vérifier que les paquets peuvent faire le chemin **aller et retour**.
-
-
-
-
-
+**What we learn:**
+- Complete integration: IP, masks, routes, gateways, Internet.
+- Importance of **global consistency**: an error in an intermediary router breaks the entire chain.
+- Verify that packets can complete the **round trip** (outbound and return).
 
 ---
 
@@ -270,43 +248,46 @@ A : 10.0.0.0/24  et  B : 10.0.0.0/24   ← CONFLIT, le routeur ne sait pas où e
 ```bash
 ./run.sh
 ```
-### Commande utile dans la console
+
+### Useful console command
 ```bash
 document.querySelectorAll('input:not(:disabled):not([type="button"])').forEach(_ => _.value="")
 ```
 
-
----
-
 ## Resources
+
 ## General notions
-- [HTB ACADEMY: NETWORK FOUNDATIONS](https://academy.hackthebox.com/module/289/section/3235) Hack-The-Box Academy, module 'Introduction to Networks'
-- [42-Juperez.notion.site](https://42-juperez.notion.site/NetPractice-15011e1bcbae80eebadbe339fdec0be7) [fr] Netpractice Notions and Vocabulary Definitions
-- [Bloc CIDR:definition](https://www.sfeir.dev/bloc-cidr-definition/) [fr] What is this `/24` notation...
-- [inetdoc.net](https://www.inetdoc.net/articles/index.html#net-sect) [fr] Guides/Articles/Exos on many notions such as Network Config., IPv4 addressage, subnet segmentation,...
-- [Net Practice video peer](https://www.youtube.com/watch?v=HQUw0CfQWAM) project summary
-## Material (Router & Switches)
-- [Wiki: Router](https://fr.wikipedia.org/wiki/Routeur)
-- [Wiki: Switch](https://fr.wikipedia.org/wiki/Commutateur_r%C3%A9seau)
+- [HTB ACADEMY: NETWORK FOUNDATIONS](https://academy.hackthebox.com/module/289/section/3235) Hack-The-Box Academy, 'Introduction to Networks' module.
+- [42-Juperez.notion.site](https://42-juperez.notion.site/NetPractice-15011e1bcbae80eebadbe339fdec0be7) [fr] Netpractice Concepts and Vocabulary Definitions.
+- [CIDR Block: definition](https://www.sfeir.dev/bloc-cidr-definition/) [fr] What is this `/24` notation...
+- [inetdoc.net](https://www.inetdoc.net/articles/index.html#net-sect) [fr] Guides/Articles/Exercises on various concepts such as Network Config, IPv4 addressing, subnet segmentation, etc.
+- [Net Practice video peer](https://www.youtube.com/watch?v=HQUw0CfQWAM) Project summary video.
+
+## Hardware (Router & Switches)
+- [Wiki: Router](https://en.wikipedia.org/wiki/Router_(computing))
+- [Wiki: Switch](https://en.wikipedia.org/wiki/Network_switch)
+
 ## OSI model
-- [Wiki: OSI model](https://fr.wikipedia.org/wiki/Mod%C3%A8le_OSI)
+- [Wiki: OSI model](https://en.wikipedia.org/wiki/OSI_model)
+
 ## TCP/IP addressing
 - [Wiki: Internet Protocol suite](https://en.wikipedia.org/wiki/Internet_protocol_suite)
 - [Wiki: Transmission Control Protocol](https://en.wikipedia.org/wiki/Transmission_Control_Protocol)
 - [Wiki: Internet Protocol](https://en.wikipedia.org/wiki/Internet_Protocol)
 - [Microsoft.com: Understand TCP/IP addressing and subnetting basics](https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcpip-addressing-and-subnetting)
+
 ## IPv4
 - [Wiki: list of reserved IP addresses](https://en.wikipedia.org/wiki/List_of_reserved_IP_addresses)
+
 ## Subnet masks
-- [Wiki: Subnet](https://fr.wikipedia.org/wiki/Sous-r%C3%A9seau)
+- [Wiki: Subnet](https://en.wikipedia.org/wiki/Subnetwork)
 - [Ytb: TCP/IP and Subnet Masking](https://www.youtube.com/watch?v=EkNq4TrHP_U) [~180min]
+
 ## Default gateways
 - [Wiki: Default gateway](https://en.wikipedia.org/wiki/Default_gateway)
 
-#### Artificial intelligence (Gemini) was used for the following tasks : Understanding of the subject and help with the translation into English of the README.
+#### Artificial intelligence (Gemini) was used for the following tasks: Understanding of the subject and help with the translation into English of the README.
 
-	Checking the README compliance with 42 project requirements.
+  Checking the README compliance with 42 project requirements.
 
-	Assistance in structuring the documentation plan.
-
-	Technical translation of the content.
+  Technical translation of the content.
