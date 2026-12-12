@@ -1,307 +1,271 @@
 *This project has been created as part of the 42 curriculum by mvignes.*
 
-# Net_Practice
+# NetPractice
 
-## Table of Contents
+Dix exercices de configuration réseau à résoudre dans un simulateur web (projet de l'école 42) : adresses IP, masques de sous-réseau, passerelles et tables de routage.
+Ce dépôt contient mes dix configurations exportées, mes notes sur les notions utilisées et, pour chaque niveau, les valeurs que j'ai saisies avec le calcul qui les justifie.
+
+> English version: [README.en.md](README.en.md)
+
+## Sommaire
 
 - [Description](#description)
-- [Fundamental Concepts](#fundamental-concepts)
-	- [IP Address](#ip-address)
-	- [Subnet Mask](#subnet-mask)
-	- [Network & Address Range](#network--address-range)
-	- [Routing](#routing)
-- [Levels & Exercises](#levels--exercises)
-	- [Level 1 — Two hosts, same network](#level-1--two-hosts-same-network)
-	- [Level 2 — Strict mask between two machines](#level-2--strict-mask-between-two-machines)
-	- [Level 3 — Switch and shared network](#level-3--switch-and-shared-network)
-	- [Level 4 — Simple router](#level-4--simple-router)
-	- [Level 5 — Default routes](#level-5--default-routes)
-	- [Level 6 — Internet and default route](#level-6--internet-and-default-route)
-	- [Level 7 — Separate subnets via a router](#level-7--separate-subnets-via-a-router)
-	- [Level 8 — Multiple routers](#level-8--multiple-routers)
-	- [Level 9 — Complex topology](#level-9--complex-topology)
-	- [Level 10 — Full multi-network configuration](#level-10--full-multi-network-configuration)
-- [Resources](#resources)
-
----
+- [Instructions](#instructions)
+- [Notions fondamentales](#notions-fondamentales)
+- [Ma méthode](#ma-méthode)
+- [Mes réponses niveau par niveau](#mes-réponses-niveau-par-niveau)
+- [Limites de ce dépôt](#limites-de-ce-dépôt)
+- [Structure du projet](#structure-du-projet)
+- [Ressources](#ressources)
+- [Auteur](#auteur)
 
 ## Description
-### Overview
-- **NetPractice** is a practical introduction to the fundamental concepts of modern computer networks.
-- Through a series of hands-on exercises, the project focuses on understanding and applying the basics of **TCP/IP configuration** in small-scale networks.
-- The project is divided into 10 progressive levels, each representing a specific networking scenario to analyze and configure.
-- All exercises are performed within a **simulated network environment** accessible via a web browser.
 
-## Objectives
-- The main objective of this project is to learn how devices communicate within a network by properly configuring:
-	- **IP Addresses**.
-	- **Subnet masks and logic**.
-	- **Default gateways**.
-- In order to achieve this goal, we learned:
-		- How hosts are connected via a **router**.
-		- How **subnets** are structured.
-		- How proper **addressing** ensures successful communication between different network segments.
+NetPractice est une introduction pratique aux réseaux. Il n'y a pas de code à écrire : chaque niveau affiche un schéma (machines, switchs, routeurs, Internet) dont certains champs sont vides ou faux, et il faut les remplir pour que toutes les machines puissent communiquer.
 
----
+Ce qu'il faut savoir configurer :
 
-## Fundamental Concepts
+- les **adresses IP** ;
+- les **masques de sous-réseau** ;
+- les **passerelles** et les **tables de routage**.
 
-### IP Address
-
-An IPv4 address is composed of **4 bytes** (32 bits), written in the format `A.B.C.D`.
-
-```
-Exemple : 192.168.1.42
-```
-
-It uniquely identifies an interface on a network. Two machines on the **same physical network** must have addresses within the **same range**, defined by the mask.
-
-> An invalid IP address (e.g., `104.93.23.338`) will be rejected — a byte cannot exceed 255.
-
-### Subnet Mask
-
-The mask separates the **network** part (common to all hosts on the network) from the **host** part (unique to each machine).
-
-| Mask | CIDR Notation | Number of Usable Hosts |
-|---|---|---|
-| 255.0.0.0 | /8 | 16,777,214 |
-| 255.255.0.0 | /16 | 65,534 |
-| 255.255.255.0 | /24 | 254 |
-| 255.255.255.128 | /25 | 126 |
-| 255.255.255.252 | /30 | 2 |
-
-**Golden Rule:** Two machines can communicate directly **if and only if** they are in the same subnet (same network part after applying the mask).
-
-### Network & Address Range
-
-For a given IP address and mask, we calculate:
-```
-Network Address		= IP AND Mask → first address (non-assignable)
-Broadcast Address	= IP OR (NOT Mask) → last address (non-assignable)
-Host Range = network address + 1 → broadcast address - 1
-```
-
-**Example with `192.168.1.0/24`:**
-- Network: `192.168.1.0`
-- Broadcast: `192.168.1.255`
-- Hosts: `192.168.1.1` → `192.168.1.254`
-
-### Routing
-
-When a machine wants to send a packet:
-1. It checks whether the destination is **within its subnet** → direct delivery.
-2. Otherwise, it sends the packet to its **default gateway** (router).
-
-A **routing table** contains entries in the following format:
-
-```
-Destination | Gateway (next hop)
-0.0.0.0/0| 192.168.1.1	← default route (catch-all)
-10.0.0.0/24 | 192.168.1.254 ← specific route
-```
-
----
-
-## Levels & Exercises
----
-
-- ### Level 1 — Two hosts, same network
-
-**Topology:** Two pairs of directly connected machines (without a router).
-
-**What we learn:**
-- Both machines must have IP addresses in **the same subnet**.
-- Their masks must be **identical**.
-- The addresses must be **different** (no duplicates on the same network).
-- An address like `104.93.23.338` is **invalid** (338 > 255).
-
-**Correction example:**
-```
-Interface A1: IP = 104.96.23.10 / Mask = 255.255.255.0
-Interface B1: IP = 104.96.23.12 / Mask = 255.255.255.0
-→ Same subnet 104.96.23.0/24
-```
-
-**Common mistake:** Assigning IPs that are too far apart, or an inconsistent mask between the two machines.
-
----
-
-- ### Level 2 — Strict mask between two machines
-
-**Topology:** Two directly connected machines, enforced mask.
-
-**What we learn:**
-- With a `/30` mask (255.255.255.252), only **2 host addresses** are available.
-- The mask determines the size of the network; you must choose IPs within the correct range.
-- Loopback (`127.x.x.x`) and broadcast addresses are reserved.
-
-**Pitfall:** Choosing IPs that seem close but fall into different subnets because of the mask.
-
----
-- ### Level 3 — Switch and shared network
-
-**Topology:** A switch connects 3 or more machines.
-
-**What we learn:**
-- A switch does **no routing**: all machines connected to it are in the **same network**.
-- All interfaces connected to the switch must have the **same mask** and addresses within the **same range**.
-
-**Rule:** `N` machines on a switch = `N` addresses in the same subnet.
-
----
-
-- ### Level 4 — Simple router
-
-**Topology:** A router connects two distinct networks.
-
-**What we learn:**
-- A router has **multiple interfaces**, each in a different network.
-- Machines on each side of the router need a **route** to reach the other network.
-- A machine's gateway = the address of the router's interface **within its own network**.
-
-**Diagram:**
-```
-[Machine A] — network 192.168.1.0/24 — [Router] — network 10.0.0.0/24 — [Machine B]
-A : 192.168.1.2			R1 : 192.168.1.1
-GW : 192.168.1.1		R2 : 10.0.0.1
-B : 10.0.0.2
-GW : 10.0.0.1
-```
----
-- ### Level 5 — Default routes
-
-**Topology:** Hosts with routing tables to configure.
-
-**What we learn:**
-- The **default route** `0.0.0.0/0` acts as a safety net: any packet without a specific route goes through it.
-- It points to the router's gateway.
-- You can have specific routes for certain networks and a default route for everything else.
----
-- ### Level 6 — Internet and default route
-
-**Topology:** A local network connected to the Internet via a router.
-
-**What we learn:**
-- The Internet is represented by `8.8.8.0/24` or a public IP.
-- You must configure a default route on both the hosts **and** the router to reach the Internet.
-- **Private** ranges (`10.x.x.x`, `172.16-31.x.x`, `192.168.x.x`) are not routable on the public Internet.
----
-- ### Level 7 — Separate subnets via a router
-
-**Topology:** 3 distinct networks connected by routers.
-
-**What we learn:**
-- Two different networks **can** use the same IP ranges **if they are never interconnected**.
-- If two networks are connected (directly or via routers), their ranges must be **distinct and non-overlapping**.
-- Subnet planning (subnetting) becomes critical.
-
-**Allowed example:**
-
-
-```
-Network A (isolated): 192.168.0.0/24
-Network B (isolated): 192.168.0.0/24← same range is OK if never connected together
-```
-
-**Forbidden example:**
-```
-Network A → Router → Network B
-A: 10.0.0.0/24	and	B: 10.0.0.0/24← CONFLICT, the router won't know where to send packets
-```
----
-- ### Level 8 — Multiple routers
-
-**Topology:** Two routers in series, multiple hosts.
-
-**What we learn:**
-- Each link between routers is **a network in its own right** (often a `/30`).
-- Routers' routing tables must be complete: each router must know the path to all networks.
-- You must think about the path in **both directions** (outbound AND return).
-
-**Checklist:**
-- [ ] Each interface in a distinct subnet
-- [ ] Router R1 knows how to reach networks behind R2
-- [ ] Router R2 knows how to reach networks behind R1
----
-- ### Level 9 — Complex topology
-
-**Topology:** A mix of switches, routers, and multiple hosts.
-
-**What we learn:**
-- Combining all previous concepts.
-- Identifying independent subnets within a complex diagram.
-- A machine can have multiple configured routes.
-- Networks that are not connected can reuse the same IP ranges without conflict.
-
-**Recommended method:**
-1. Identify all network segments (between each switch/router pair).
-2. Assign a unique IP range to each connected segment.
-3. Configure routes step-by-step from one node to the next.
----
-- ### Level 10 — Full multi-network configuration
-
-**Topology:** Full network with Internet, multiple routers, and hosts.
-
-**What we learn:**
-- Complete integration: IP, masks, routes, gateways, Internet.
-- Importance of **global consistency**: an error in an intermediary router breaks the entire chain.
-- Verify that packets can complete the **round trip** (outbound and return).
-
----
+Les niveaux sont progressifs : deux machines reliées directement, puis un switch, un routeur, Internet, et enfin plusieurs routeurs avec des sous-réseaux à découper soi-même.
 
 ## Instructions
-### Installation details
-To be able to run the simulated networking environment:
-1. Download the file attached to the project's page.
-2. Extract the files into any folder of your choice.
-3. In this folder, run the `run.sh` file. It will launch a web server and open your preferred web browser to the dedicated page.
-4. Once the interface is open, you can select one of these two modes:
-	- Training mode: Practice by entering your login in order to use your personal configuration.
-	- Evaluation mode:	Practice on a random configuration (suitable for evaluations).
 
+Le simulateur est fourni par 42 sur la page du projet, il n'est pas dans ce dépôt.
 
-- ### Useful console command
-```
+1. Télécharger l'archive jointe à la page du projet et l'extraire.
+2. Dans le dossier, lancer `run.sh` : il démarre un serveur web et ouvre la page dans le navigateur.
+3. Choisir un mode :
+   - **entraînement** : en donnant son login, on obtient toujours la même configuration personnelle ;
+   - **évaluation** : une configuration aléatoire, comme pendant la soutenance.
+4. Une fois un niveau réussi, on exporte sa configuration : ce sont ces dix fichiers `levelN.json` qui sont rendus.
+
+Une commande utile dans la console du navigateur, pour vider tous les champs modifiables d'un niveau et recommencer :
+
+```js
 document.querySelectorAll('input:not(:disabled):not([type="button"])').forEach(_ => _.value="")
 ```
 
+## Notions fondamentales
 
+### Adresse IP
 
+Une adresse IPv4 fait **4 octets** (32 bits), notés `A.B.C.D`, par exemple `192.168.1.42`. Elle identifie une interface sur un réseau. Chaque octet va de 0 à 255 : une adresse comme `104.93.23.338` est invalide.
 
-## Resources
+### Masque de sous-réseau
 
-### General notions
-- [HTB ACADEMY: NETWORK FOUNDATIONS](https://academy.hackthebox.com/module/289/section/3235) Hack-The-Box Academy, 'Introduction to Networks' module.
-- [42-Juperez.notion.site](https://42-juperez.notion.site/NetPractice-15011e1bcbae80eebadbe339fdec0be7) [fr] Netpractice Concepts and Vocabulary Definitions.
-- [CIDR Block: definition](https://www.sfeir.dev/bloc-cidr-definition/) [fr] What is this `/24` notation...
-- [inetdoc.net](https://www.inetdoc.net/articles/index.html#net-sect) [fr] Guides/Articles/Exercises on various concepts such as Network Config, IPv4 addressing, subnet segmentation, etc.
-- [Net Practice video peer](https://www.youtube.com/watch?v=HQUw0CfQWAM) Project summary video.
+Le masque sépare la partie **réseau** de l'adresse (commune à toutes les machines du réseau) de la partie **hôte** (propre à chaque machine).
 
-### Hardware (Router & Switches)
-- [Wiki: Router](https://en.wikipedia.org/wiki/Router_(computing))
-- [Wiki: Switch](https://en.wikipedia.org/wiki/Network_switch)
+| Masque | Notation CIDR | Hôtes utilisables |
+|---|---|---|
+| 255.0.0.0 | /8 | 16 777 214 |
+| 255.255.0.0 | /16 | 65 534 |
+| 255.255.192.0 | /18 | 16 382 |
+| 255.255.255.0 | /24 | 254 |
+| 255.255.255.128 | /25 | 126 |
+| 255.255.255.192 | /26 | 62 |
+| 255.255.255.224 | /27 | 30 |
+| 255.255.255.240 | /28 | 14 |
+| 255.255.255.252 | /30 | 2 |
 
-### OSI model
-- [Wiki: OSI model](https://en.wikipedia.org/wiki/OSI_model)
+**Règle de base :** deux machines communiquent directement si et seulement si elles sont dans le même sous-réseau, c'est-à-dire si elles ont la même partie réseau une fois le masque appliqué.
 
-### TCP/IP addressing
-- [Wiki: Internet Protocol suite](https://en.wikipedia.org/wiki/Internet_protocol_suite)
-- [Wiki: Transmission Control Protocol](https://en.wikipedia.org/wiki/Transmission_Control_Protocol)
-- [Wiki: Internet Protocol](https://en.wikipedia.org/wiki/Internet_Protocol)
-- [Microsoft.com: Understand TCP/IP addressing and subnetting basics](https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcpip-addressing-and-subnetting)
+### Réseau et plage d'adresses
 
-### IPv4
-- [Wiki: list of reserved IP addresses](https://en.wikipedia.org/wiki/List_of_reserved_IP_addresses)
+```
+Adresse réseau = IP ET masque              première adresse, non attribuable
+Broadcast      = IP OU (NON masque)        dernière adresse, non attribuable
+Hôtes          = de réseau + 1 à broadcast - 1
+```
 
-### Subnet masks
-- [Wiki: Subnet](https://en.wikipedia.org/wiki/Subnetwork)
-- [Ytb: TCP/IP and Subnet Masking](https://www.youtube.com/watch?v=EkNq4TrHP_U) [~180min]
+Exemple avec `192.168.1.0/24` : réseau `192.168.1.0`, broadcast `192.168.1.255`, hôtes de `192.168.1.1` à `192.168.1.254`.
 
-### Default gateways
-- [Wiki: Default gateway](https://en.wikipedia.org/wiki/Default_gateway)
+### Routage
 
-#### Artificial intelligence (Gemini) was used for the following tasks: Understanding of the subject and help with the translation into English of the README.
+Quand une machine envoie un paquet :
 
-	Checking the README compliance with 42 project requirements.
+1. si la destination est dans son sous-réseau, elle l'envoie directement ;
+2. sinon, elle l'envoie à sa **passerelle**, l'interface du routeur qui se trouve dans son propre réseau.
 
-	Technical translation of the content.
+Une table de routage associe une destination à une passerelle :
+
+```
+Destination      Passerelle
+10.0.0.0/24      192.168.1.254     route spécifique
+0.0.0.0/0        192.168.1.1       route par défaut : tout le reste
+```
+
+Deux points qui reviennent dans tous les niveaux avec routeur :
+
+- un paquet doit pouvoir faire **l'aller et le retour** : il faut une route dans les deux sens ;
+- les plages **privées** (`10.x.x.x`, `172.16.x.x` à `172.31.x.x`, `192.168.x.x`) ne sont pas routées sur Internet.
+
+## Ma méthode
+
+1. Repérer les **segments** du schéma : tout ce qui est relié sans passer par un routeur (un câble direct ou un switch) forme un seul réseau.
+2. Pour chaque segment, partir de ce qui est imposé (une IP ou un masque grisé) et calculer la plage : adresse réseau, broadcast, hôtes disponibles.
+3. Donner à chaque interface du segment le même masque et une adresse libre de la plage, différente des autres et différente du réseau et du broadcast.
+4. Vérifier que deux segments reliés par des routeurs ne se chevauchent pas.
+5. Remplir les routes de proche en proche, puis vérifier le chemin du retour.
+
+## Mes réponses niveau par niveau
+
+Les tableaux reprennent les valeurs de mes fichiers `levelN.json`. L'export ne contient que les champs que j'ai saisis : les valeurs imposées par l'exercice n'y figurent pas, je les indique seulement quand elles se déduisent sans ambiguïté des miennes. Le découpage en segments est reconstitué à partir des noms d'interfaces et de ces valeurs, pas d'une capture du schéma.
+
+### Level 1 : deux machines reliées directement
+
+Deux paires de machines (A et B, C et D), chacune sur son propre câble. Il suffit de mettre chaque machine dans le réseau de sa voisine, avec une adresse différente.
+
+| Interface | Ma valeur |
+|---|---|
+| A1 | IP `104.96.23.1` |
+| D1 | IP `211.191.119.7` |
+
+### Level 2 : le masque décide de la plage
+
+| Interface | Ma valeur | Calcul |
+|---|---|---|
+| B1 | masque `255.255.255.224` (/27) | même masque que A |
+| A1 | IP `192.168.130.221` | réseau `192.168.130.192/27`, hôtes de `.193` à `.222` |
+| C1 | IP `192.168.130.221` | |
+| D1 | IP `192.168.130.222` | |
+
+A–B et C–D sont deux câbles séparés qui ne se rejoignent jamais : la même adresse `.221` peut servir des deux côtés. Pour C et D, le masque était imposé ; d'après mes notes c'était un /30, et `.221` et `.222` sont justement les deux seules adresses de `192.168.130.220/30`. Avec un masque aussi serré, deux adresses qui se suivent peuvent très bien tomber dans deux réseaux différents.
+
+### Level 3 : un switch
+
+Un switch ne route rien : les trois machines branchées dessus sont dans le même réseau et doivent avoir le même masque.
+
+| Interface | Ma valeur | Calcul |
+|---|---|---|
+| A1 | masque `255.255.255.128` (/25) | |
+| B1 | IP `104.198.251.12`, masque `255.255.255.128` | réseau `104.198.251.0/25`, hôtes de `.1` à `.126` |
+| C1 | IP `104.198.251.11` | |
+
+### Level 4 : un routeur
+
+Un routeur a plusieurs interfaces, chacune dans un réseau différent. Ici l'interface R1 partage le switch avec A et B.
+
+| Interface | Ma valeur | Calcul |
+|---|---|---|
+| A1 | masque `255.255.255.192` (/26) | |
+| B1 | IP `103.200.112.133`, masque `255.255.255.192` | réseau `103.200.112.128/26`, hôtes de `.129` à `.190` |
+| R1 | IP `103.200.112.134`, masque `255.255.255.192` | même réseau |
+
+### Level 5 : la passerelle
+
+Deux machines de part et d'autre d'un routeur. Chacune doit être dans le réseau de l'interface du routeur qui lui fait face, et l'utiliser comme passerelle.
+
+| Élément | Ma valeur | Calcul |
+|---|---|---|
+| A1 | IP `62.179.155.12`, masque `255.255.255.128` | réseau `62.179.155.0/25`, hôtes de `.1` à `.126` |
+| route de A | `0.0.0.0/0` via `62.179.155.126` | la passerelle est le dernier hôte du /25 |
+| B1 | IP `152.96.103.25`, masque `255.255.192.0` | réseau `152.96.64.0/18`, hôtes de `152.96.64.1` à `152.96.127.254` |
+| route de B | via `152.96.103.254` | bien dans le /18 |
+
+### Level 6 : Internet
+
+Premier niveau avec Internet. Il faut la route de l'aller (la machine vers son routeur, le routeur vers Internet) et celle du retour (Internet vers le réseau local).
+
+| Élément | Ma valeur | Calcul |
+|---|---|---|
+| A1 | masque `255.255.255.128` (/25) | |
+| R1 | IP `57.83.54.224` | réseau `57.83.54.128/25` |
+| route de A | `0.0.0.0/0` via `57.83.54.224` | la passerelle est R1 |
+| route du routeur | `0.0.0.0/0` | tout ce qui n'est pas local part vers Internet |
+| route d'Internet | `57.83.54.128/25` | le retour : exactement le réseau de A |
+
+### Level 7 : découper soi-même
+
+Deux routeurs en ligne entre A et C : trois segments, donc trois réseaux qui ne doivent pas se chevaucher. J'ai pris trois /30, la plus petite taille qui contient deux machines.
+
+| Segment | Réseau | Interfaces |
+|---|---|---|
+| A – R1 | `118.198.14.0/30` | A1 `118.198.14.2`, passerelle de A `118.198.14.1` |
+| R1 – R2 | `118.198.14.252/30` | R21 `118.198.14.253`, l'autre bout en `.254` |
+| R2 – C | `118.198.16.0/30` | R22 `118.198.16.1`, C1 `118.198.16.2` |
+
+Routes : A et C ont une route par défaut vers leur routeur ; R1 envoie tout vers `118.198.14.253` (R2) et R2 tout vers `118.198.14.254` (R1).
+
+### Level 8 : deux routeurs et Internet
+
+Trois réseaux locaux en /28 (14 hôtes chacun), rangés dans le même bloc pour pouvoir les résumer en une seule route.
+
+| Segment | Réseau | Interfaces |
+|---|---|---|
+| R2 – D | `138.27.182.0/28` | R23 `138.27.182.1`, D1 `138.27.182.2` |
+| R2 – C | `138.27.182.16/28` | R22 `138.27.182.18`, C1 `138.27.182.17` |
+| R1 – R2 | `138.27.182.48/28` | R13 `138.27.182.62`, R21 `138.27.182.61` |
+
+Routes : C et D ont une route par défaut vers R2 (`.18` et `.1`) ; R2 a une route par défaut vers R1 ; R1 atteint tout le bloc `138.27.182.0/26` (de `.0` à `.63`, donc les trois /28) en passant par `138.27.182.61` ; Internet renvoie vers `163.69.250.12`.
+
+### Level 9 : switch, deux routeurs et Internet
+
+| Segment | Réseau | Interfaces |
+|---|---|---|
+| A, B, R1 (switch) | `91.107.15.0/25` | A1 `91.107.15.16`, B1 `91.107.15.12`, R11 `91.107.15.1` |
+| R2 – C | `91.107.15.128/25` | R22 `91.107.15.178`, C1 `91.107.15.176` |
+| R2 – D | `91.107.64.0/18` | R23 `91.107.125.78`, D1 `91.107.125.7` |
+| R1 – R2 | `163.172.25.0/30` | R13 `163.172.25.1`, R21 `163.172.25.2` |
+
+Routes : A et B passent par `91.107.15.1`, C par `91.107.15.178`, D a une route par défaut ; R1 envoie `91.107.0.0/16` vers R2 (`163.172.25.2`) et R2 renvoie vers R1 (`163.172.25.1`) ; Internet a la route de retour `91.107.0.0/16`, qui couvre tous mes réseaux locaux.
+
+### Level 10 : tout ensemble
+
+Quatre machines, un switch, deux routeurs et Internet. Tout tient dans `166.27.1.0/24`, découpé en morceaux de tailles différentes.
+
+| Segment | Réseau | Interfaces |
+|---|---|---|
+| H1, H2, R1 (switch) | `166.27.1.0/25` | H21 `166.27.1.25`, H11 en /25 |
+| R2 – H4 | `166.27.1.128/26` | R23 `166.27.1.129` |
+| R2 – H3 | `166.27.1.192/30` | R22 `166.27.1.193`, H31 `166.27.1.194` |
+| R1 – R2 | un /30 | masque de R13 `255.255.255.252` |
+
+Routes : H3 passe par `166.27.1.193` ; Internet a une seule route de retour, `166.27.1.0/24`, qui résume les quatre sous-réseaux.
+
+## Limites de ce dépôt
+
+- **Pas de capture d'écran.** Le simulateur n'est pas dans le dépôt, donc les schémas des niveaux ne sont pas reproduits ici.
+- **Configuration personnelle.** En mode entraînement, les valeurs imposées dépendent du login : mes fichiers ne sont pas les réponses de quelqu'un d'autre, et ils ne servent à rien en évaluation, où la configuration est tirée au hasard. Ce qui se réutilise, c'est la méthode.
+- **Exports partiels.** Un `levelN.json` ne contient que les champs saisis. Sans le simulateur, on ne peut pas vérifier un niveau complet à partir du fichier seul ; j'ai seulement recalculé que chaque adresse saisie est bien dans le sous-réseau annoncé.
+
+## Structure du projet
+
+```
+net_practice/
+├── README.md          ce fichier
+├── README.en.md       la version anglaise rendue à 42
+├── level1.json        mes dix configurations exportées
+├── ...
+└── level10.json
+```
+
+## Ressources
+
+Notions générales :
+
+- [HTB Academy : Network Foundations](https://academy.hackthebox.com/module/289/section/3235)
+- [Notions et vocabulaire de NetPractice (42-juperez)](https://42-juperez.notion.site/NetPractice-15011e1bcbae80eebadbe339fdec0be7)
+- [Bloc CIDR : définition](https://www.sfeir.dev/bloc-cidr-definition/)
+- [inetdoc.net](https://www.inetdoc.net/articles/index.html#net-sect) : articles et exercices sur l'adressage IPv4 et le découpage en sous-réseaux
+- [Net Practice, résumé vidéo](https://www.youtube.com/watch?v=HQUw0CfQWAM)
+
+Matériel et modèles :
+
+- [Routeur](https://fr.wikipedia.org/wiki/Routeur), [switch](https://fr.wikipedia.org/wiki/Commutateur_r%C3%A9seau), [modèle OSI](https://fr.wikipedia.org/wiki/Mod%C3%A8le_OSI)
+- [Suite des protocoles Internet](https://en.wikipedia.org/wiki/Internet_protocol_suite), [TCP](https://en.wikipedia.org/wiki/Transmission_Control_Protocol), [IP](https://en.wikipedia.org/wiki/Internet_Protocol)
+
+Adressage :
+
+- [Microsoft : TCP/IP addressing and subnetting basics](https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcpip-addressing-and-subnetting)
+- [Adresses IP réservées](https://en.wikipedia.org/wiki/List_of_reserved_IP_addresses)
+- [Sous-réseau](https://fr.wikipedia.org/wiki/Sous-r%C3%A9seau), [TCP/IP and Subnet Masking (vidéo, environ 3 h)](https://www.youtube.com/watch?v=EkNq4TrHP_U)
+- [Passerelle par défaut](https://en.wikipedia.org/wiki/Default_gateway)
+
+Usage de l'IA : pour la version rendue à 42, l'intelligence artificielle (Gemini) a été utilisée pour la compréhension du sujet, la vérification de la conformité du README aux exigences de 42 et la traduction en anglais.
+
+## Auteur
+
+Matthieu Vignes (`mvignes`), étudiant à l'École 42 Paris.
